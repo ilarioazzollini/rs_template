@@ -35,8 +35,11 @@ cargo run --bin my_project_name_app
 
 ## Coverage
 
+Run the tests under coverage and produce an HTML report. Fails if line coverage
+falls below 80% (the threshold enforced in CI).
+
 ```bash
-cargo llvm-cov --workspace --lib --all-features
+bash -e /root/my_project_name/scripts/coverage.sh
 ```
 
 ## API documentation

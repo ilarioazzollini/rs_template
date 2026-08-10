@@ -49,8 +49,8 @@ jobs:
       - name: Doctests
         run: $RUN cargo test --workspace --doc
 
-      - name: Docs
-        run: $RUN env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
-
       - name: Coverage
         run: $RUN cargo llvm-cov --workspace --lib --all-features --fail-under-lines 80
+
+      - name: Docs
+        run: $RUN env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
