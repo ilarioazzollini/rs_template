@@ -31,20 +31,21 @@ ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
 
-# Install Rust via rustup. The actual toolchain version used by the project is
-# pinned in rust-toolchain.toml; `stable` here bootstraps the image and is used
-# unless the project pins a different channel.
+# Install rustup without a default toolchain. The exact toolchain (channel and
+# components) is defined by rust-toolchain.toml and installed at build time in
+# the next step, so the image is self-contained and the file stays the single
+# source of truth (a non-Docker user with rustup gets the same toolchain from
+# the same file).
 RUN curl https://sh.rustup.rs -sSf | sh -s -- \
     -y \
     --no-modify-path \
-    --default-toolchain stable
+    --default-toolchain none
 
-# Components needed for formatting, linting, IDE support and coverage.
-RUN rustup component add \
-    rustfmt \
-    clippy \
-    rust-analyzer \
-    llvm-tools
+# Install the toolchain and its components pinned by rust-toolchain.toml at build
+# time, rather than on the first `cargo` invocation at runtime. `rustup show`
+# reads the file and installs the channel plus every listed component.
+COPY rust-toolchain.toml ${HOME}/rust-toolchain.toml
+RUN rustup show
 
 # Extra tooling: the mdbook documentation generator and coverage.
 RUN cargo install \

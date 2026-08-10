@@ -1,5 +1,7 @@
 [toolchain]
 # Pin the Rust toolchain for reproducible builds. Replace "stable" with an exact
-# version (e.g. "1.90.0") to fully pin it; rustup will install it automatically.
+# version (e.g. "1.90.0") to fully pin it. The Docker image bakes this toolchain
+# in at build time, so rebuild the image after changing it; rustup also installs
+# it automatically for non-Docker users.
 channel = "stable"
 components = ["rustfmt", "clippy", "rust-analyzer", "llvm-tools"]
