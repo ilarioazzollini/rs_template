@@ -1,0 +1,5 @@
+[book]
+title = "my_project_name"
+authors = []
+language = "en"
+src = "src"

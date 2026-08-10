@@ -1,0 +1,30 @@
+{
+    "name": "my_project_name-rs-Dev",
+    "image": "my_project_name-rs-dev:latest",
+    "privileged": true,
+    "runArgs": [
+        "--rm",
+        "--network=host"
+    ],
+    "remoteUser": "root",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/root/my_project_name,type=bind",
+    "workspaceFolder": "/root/my_project_name",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "rust-lang.rust-analyzer",
+                "vadimcn.vscode-lldb",
+                "tamasfe.even-better-toml",
+                "fill-labs.dependi",
+                "usernamehw.errorlens"
+            ],
+            "settings": {
+                "[rust]": {
+                    "editor.defaultFormatter": "rust-lang.rust-analyzer",
+                    "editor.formatOnSave": true
+                },
+                "rust-analyzer.check.command": "clippy"
+            }
+        }
+    }
+}

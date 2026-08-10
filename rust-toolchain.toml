@@ -1,0 +1,5 @@
+[toolchain]
+# Pin the Rust toolchain for reproducible builds. Replace "stable" with an exact
+# version (e.g. "1.90.0") to fully pin it; rustup will install it automatically.
+channel = "stable"
+components = ["rustfmt", "clippy", "rust-analyzer", "llvm-tools"]
