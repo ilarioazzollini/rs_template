@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      # Reused prefix: run each gate inside the project's dev image, with the
+      # checked-out repo mounted where the container expects it. Running inside
+      # this image means CI uses exactly the toolchain pinned in
+      # rust-toolchain.toml, i.e. the same environment as local development.
+      RUN: >-
+        docker run --rm
+        -v ${{ github.workspace }}:/root/my_project_name
+        -w /root/my_project_name
+        my_project_name-rs-dev:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build dev image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: my_project_name-rs-dev:latest
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Format
+        run: $RUN cargo fmt --all --check
+
+      - name: Clippy
+        run: $RUN cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Build
+        run: $RUN cargo build --workspace --all-targets
+
+      - name: Test
+        run: $RUN cargo test --workspace --all-targets
+
+      - name: Doctests
+        run: $RUN cargo test --workspace --doc
+
+      - name: Docs
+        run: $RUN env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+
+      - name: Coverage
+        run: $RUN cargo llvm-cov --workspace --lib --all-features --fail-under-lines 80
